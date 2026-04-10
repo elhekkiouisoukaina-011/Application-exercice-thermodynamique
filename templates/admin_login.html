@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin — PICthermo{% endblock %}
+{% block content %}
+
+<div style="max-width:400px; margin:4rem auto;">
+  <div class="card">
+    <h2>🔐 Administration</h2>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if not disabled %}
+    <form method="POST">
+      <label for="username">Identifiant admin</label>
+      <input type="text" id="username" name="username" autocomplete="off"
+             placeholder="admin" required />
+
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" name="password"
+             placeholder="••••••••" required />
+
+      <div style="margin-top:1.6rem;">
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          Accéder au dashboard
+        </button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

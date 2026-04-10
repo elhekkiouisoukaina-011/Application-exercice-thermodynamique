@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Trop de requêtes — PICthermo{% endblock %}
+{% block content %}
+
+<div style="max-width:480px; margin:6rem auto; text-align:center;">
+  <div style="font-size:4rem; margin-bottom:1rem;">🚫</div>
+  <h1 style="font-size:2rem; font-weight:700; color:var(--danger); margin-bottom:1rem;">
+    Trop de requêtes
+  </h1>
+  <p style="color:var(--muted); font-size:1.1rem; line-height:1.7; margin-bottom:2rem;">
+    Votre accès a été temporairement bloqué en raison d'un trop grand nombre de tentatives.
+    Veuillez réessayer dans <strong style="color:var(--text);">10 minutes</strong>.
+  </p>
+  <a href="{{ url_for('login') }}" class="btn btn-ghost">← Retour à la connexion</a>
+</div>
+
+{% endblock %}

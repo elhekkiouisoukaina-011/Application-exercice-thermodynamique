@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Calculateur — PICthermo{% endblock %}
+{% block content %}
+
+<h1 class="page-title">Calculateur <span>thermodynamique</span></h1>
+
+<!-- FORMULAIRE -->
+<div class="card">
+  <h2>📐 Nouvell calcul</h2>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+      <div>
+        <label for="x1">Fraction molaire x₁</label>
+        <input type="number" id="x1" name="x1" step="0.001" min="0" max="1"
+               placeholder="ex: 0.4" required />
+      </div>
+      <div>
+        <label for="x2">Fraction molaire x₂</label>
+        <input type="number" id="x2" name="x2" step="0.001" min="0" max="1"
+               placeholder="ex: 0.6" required />
+      </div>
+    </div>
+    <p style="font-size:0.9rem; color:var(--muted); margin-top:0.6rem;">
+      ℹ️ x₁ + x₂ doit être égal à 1 &nbsp;|&nbsp; P₁* = 101.3 kPa &nbsp;|&nbsp; P₂* = 40 kPa
+    </p>
+    <div style="margin-top:1.4rem;">
+      <button type="submit" class="btn btn-primary">Calculer ▶</button>
+    </div>
+  </form>
+</div>
+
+<!-- RÉSULTATS -->
+{% if result %}
+<div class="result-box">
+  <h3>✅ Résultats</h3>
+  <div class="result-grid">
+    <div class="result-item">
+      <div class="val">{{ result[0] }} <small style="font-size:0.9rem;">kPa</small></div>
+      <div class="lbl">Pression de bulle</div>
+    </div>
+    <div class="result-item">
+      <div class="val">{{ result[1] }}</div>
+      <div class="lbl">y₁ (fraction vapeur)</div>
+    </div>
+    <div class="result-item">
+      <div class="val">{{ result[2] }}</div>
+      <div class="lbl">y₂ (fraction vapeur)</div>
+    </div>
+    <div class="result-item">
+      <div class="val">{{ result[3] }}</div>
+      <div class="lbl">Σ y₁ + y₂</div>
+    </div>
+  </div>
+</div>
+
+{% if details %}
+<div class="card" style="margin-top:-0.5rem;">
+  <h2>🔢 Détail du calcul</h2>
+  <ul class="details-list">
+    {% for line in details.application %}
+      <li>{{ line }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endif %}
+
+<!-- HISTORIQUE -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+    <h2 style="margin-bottom:0;">📋 Historique (10 derniers)</h2>
+    {% if historique %}
+      <a href="{{ url_for('delete_history') }}" class="btn btn-danger"
+         onclick="return confirm('Supprimer tout l\'historique ?')">
+        🗑 Effacer
+      </a>
+    {% endif %}
+  </div>
+
+  {% if historique %}
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>x₁</th>
+          <th>x₂</th>
+          <th>P bulle (kPa)</th>
+          <th>y₁</th>
+          <th>y₂</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in historique %}
+        <tr>
+          <td style="color:var(--muted);">{{ row.id }}</td>
+          <td>{{ row.x1 }}</td>
+          <td>{{ row.x2 }}</td>
+          <td><strong>{{ row.P_bulle }}</strong></td>
+          <td>{{ row.y1 }}</td>
+          <td>{{ row.y2 }}</td>
+          <td style="color:var(--muted); font-size:0.9rem;">{{ row.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p style="color:var(--muted); text-align:center; padding:1.5rem 0;">
+      Aucun calcul effectué pour l'instant.
+    </p>
+  {% endif %}
+</div>
+
+{% endblock %}

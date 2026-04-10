@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin — PICthermo{% endblock %}
+{% block content %}
+
+<h1 class="page-title">⚙️ Dashboard <span>Admin</span></h1>
+
+<!-- STATS -->
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; margin-bottom:2rem;">
+  <div class="card" style="text-align:center; padding:1.4rem;">
+    <div style="font-size:2rem; font-weight:700; color:var(--accent);">{{ total_users }}</div>
+    <div style="color:var(--muted); font-size:0.95rem; margin-top:0.3rem;">Utilisateurs</div>
+  </div>
+  <div class="card" style="text-align:center; padding:1.4rem;">
+    <div style="font-size:2rem; font-weight:700; color:var(--accent);">{{ max_users }}</div>
+    <div style="color:var(--muted); font-size:0.95rem; margin-top:0.3rem;">Limite utilisateurs</div>
+  </div>
+  <div class="card" style="text-align:center; padding:1.4rem;">
+    <div style="font-size:2rem; font-weight:700; color:var(--accent);">{{ total_calculs }}</div>
+    <div style="color:var(--muted); font-size:0.95rem; margin-top:0.3rem;">Calculs totaux</div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+  <h2>📊 Derniers calculs (500 max)</h2>
+  {% if rows %}
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Utilisateur</th>
+          <th>x₁</th>
+          <th>x₂</th>
+          <th>P bulle</th>
+          <th>y₁</th>
+          <th>y₂</th>
+          <th>IP (hashée)</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td style="color:var(--muted);">{{ row.id }}</td>
+          <td><strong>{{ row.username or '—' }}</strong></td>
+          <td>{{ row.x1 }}</td>
+          <td>{{ row.x2 }}</td>
+          <td>{{ row.P_bulle }}</td>
+          <td>{{ row.y1 }}</td>
+          <td>{{ row.y2 }}</td>
+          <td style="font-size:0.78rem; color:var(--muted); font-family:monospace;">
+            {{ row.user_ip[:16] ~ '…' if row.user_ip else '—' }}
+          </td>
+          <td style="color:var(--muted); font-size:0.9rem;">{{ row.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p style="color:var(--muted); text-align:center; padding:2rem;">Aucun calcul enregistré.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

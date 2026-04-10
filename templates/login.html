@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Connexion — PICthermo{% endblock %}
+{% block content %}
+
+<div style="max-width:420px; margin:4rem auto;">
+  <h1 class="page-title" style="text-align:center;">
+    🌡 <span>PICthermo</span>
+  </h1>
+  <p style="text-align:center; color:var(--muted); margin-bottom:2rem; font-size:1.05rem;">
+    Connectez-vous pour accéder au calculateur
+  </p>
+
+  <div class="card">
+    <h2>Connexion</h2>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <label for="username">Nom d'utilisateur</label>
+      <input type="text" id="username" name="username" autocomplete="username"
+             placeholder="votre_pseudo" required />
+
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" name="password" autocomplete="current-password"
+             placeholder="••••••••" required />
+
+      <div style="margin-top:1.6rem;">
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+          Se connecter
+        </button>
+      </div>
+    </form>
+
+    <p style="margin-top:1.4rem; text-align:center; color:var(--muted); font-size:0.95rem;">
+      Pas encore de compte ?
+      <a href="{{ url_for('register') }}" style="color:var(--accent); font-weight:600;">S'inscrire</a>
+    </p>
+  </div>
+
+  <p style="text-align:center; margin-top:1.2rem; color:var(--muted); font-size:0.9rem; font-style:italic;">
+    Réalisé par <strong style="color:var(--accent); font-style:normal;">Elhekkioui Soukaina</strong>
+  </p>
+</div>
+
+{% endblock %}
