@@ -1,0 +1,41 @@
+# Environnement virtuel Python
+.venv/
+venv/
+env/
+
+# Base de données locale (ne jamais pousser sur GitHub)
+database.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets et variables d'environnement
+.env
+.env.local
+.env.production
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / éditeurs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+*.log
+logs/
+
+# Distribution Python
+dist/
+build/
+*.egg-info/
