@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur thermodynamique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --muted: #6b7280;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .page-title span {
+            color: var(--primary);
+        }
+        
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+        
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        
+        .alert-success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .result-box h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .result-item {
+            text-align: center;
+        }
+        
+        .result-item .val {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .result-item .lbl {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .details-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .details-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .details-list li:last-child {
+            border-bottom: none;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            font-weight: 600;
+            background: var(--background);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="padding: 2rem 0; text-align: center;">
+            <h1 class="page-title">Calculateur <span>thermodynamique</span></h1>
+            <p style="color: var(--muted); margin-bottom: 2rem;">Application de calcul thermodynamique pour mélanges binaires</p>
+        </header>
+
+        <main>
+            <!-- Formulaire -->
+            <div class="card">
+                <h2> Nouveau calcul</h2>
+                
+                <div id="error-container"></div>
+                
+                <form id="calc-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="x1">Fraction molaire x1</label>
+                            <input type="number" id="x1" name="x1" step="0.001" min="0" max="1"
+                                   placeholder="ex: 0.4" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="x2">Fraction molaire x2</label>
+                            <input type="number" id="x2" name="x2" step="0.001" min="0" max="1"
+                                   placeholder="ex: 0.6" required />
+                        </div>
+                    </div>
+                    <p style="font-size:0.9rem; color:var(--muted); margin-top:0.6rem;">
+                        x1 + x2 doit être égal à 1 | P1* = 101.3 kPa | P2* = 40 kPa
+                    </p>
+                    <div style="margin-top:1.4rem;">
+                        <button type="submit" class="btn btn-primary">Calculer</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Résultats -->
+            <div id="results-container"></div>
+
+            <!-- Historique -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+                    <h2 style="margin-bottom:0;"> Historique (10 derniers)</h2>
+                    <button id="clear-history" class="btn btn-danger" style="display:none;">
+                         Effacer
+                    </button>
+                </div>
+                
+                <div id="history-container">
+                    <p style="color:var(--muted); text-align:center; padding:1.5rem 0;">
+                        Aucun calcul effectué pour l'instant.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <footer style="text-align: center; padding: 2rem 0; color: var(--muted); border-top: 1px solid var(--border); margin-top: 3rem;">
+            <p>&copy; 2024 PICthermo - Calculateur thermodynamique</p>
+        </footer>
+    </div>
+
+    <script>
+        // Historique des calculs
+        let history = JSON.parse(localStorage.getItem('calcHistory') || '[]');
+        
+        // Constantes
+        const P1 = 101.3; // kPa
+        const P2 = 40;    // kPa
+        
+        function validateFractions(x1, x2) {
+            if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) {
+                return { valid: false, error: "x1 et x2 doivent être compris entre 0 et 1." };
+            }
+            if (Math.abs(x1 + x2 - 1) > 0.01) {
+                return { valid: false, error: "La somme x1 + x2 doit être égale à 1." };
+            }
+            return { valid: true, error: null };
+        }
+        
+        function calculate(x1, x2) {
+            const validation = validateFractions(x1, x2);
+            if (!validation.valid) {
+                return { error: validation.error };
+            }
+            
+            const P_bulle = (P1 * x1) + (P2 * x2);
+            const y1 = (x1 * P1) / P_bulle;
+            const y2 = (x2 * P2) / P_bulle;
+            const somme = y1 + y2;
+            
+            const result = {
+                P_bulle: Math.round(P_bulle * 1000) / 1000,
+                y1: Math.round(y1 * 1000) / 1000,
+                y2: Math.round(y2 * 1000) / 1000,
+                somme: Math.round(somme * 1000) / 1000
+            };
+            
+            const details = [
+                `P_bulle = ${x1}×101.3 + ${x2}×40 = ${result.P_bulle}`,
+                `y1 = (${x1}×101.3) / ${result.P_bulle} = ${result.y1}`,
+                `y2 = (${x2}×40) / ${result.P_bulle} = ${result.y2}`,
+                `${result.y1} + ${result.y2} = ${result.somme}`
+            ];
+            
+            return { result, details };
+        }
+        
+        function displayResults(result, details) {
+            const resultsHtml = `
+                <div class="result-box">
+                    <h3> Résultats</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="val">${result.P_bulle} <small style="font-size:0.9rem;">kPa</small></div>
+                            <div class="lbl">Pression de bulle</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="val">${result.y1}</div>
+                            <div class="lbl">y1 (fraction vapeur)</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="val">${result.y2}</div>
+                            <div class="lbl">y2 (fraction vapeur)</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="val">${result.somme}</div>
+                            <div class="lbl">y1 + y2</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top:-0.5rem;">
+                    <h2> Détail du calcul</h2>
+                    <ul class="details-list">
+                        ${details.map(line => `<li>${line}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('results-container').innerHTML = resultsHtml;
+        }
+        
+        function displayError(message) {
+            const errorHtml = `<div class="alert alert-error">${message}</div>`;
+            document.getElementById('error-container').innerHTML = errorHtml;
+            setTimeout(() => {
+                document.getElementById('error-container').innerHTML = '';
+            }, 5000);
+        }
+        
+        function addToHistory(x1, x2, result) {
+            const entry = {
+                id: Date.now(),
+                x1: x1,
+                x2: x2,
+                P_bulle: result.P_bulle,
+                y1: result.y1,
+                y2: result.y2,
+                created_at: new Date().toLocaleString('fr-FR')
+            };
+            
+            history.unshift(entry);
+            if (history.length > 10) {
+                history = history.slice(0, 10);
+            }
+            
+            localStorage.setItem('calcHistory', JSON.stringify(history));
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('history-container');
+            const clearButton = document.getElementById('clear-history');
+            
+            if (history.length === 0) {
+                historyContainer.innerHTML = `
+                    <p style="color:var(--muted); text-align:center; padding:1.5rem 0;">
+                        Aucun calcul effectué pour l'instant.
+                    </p>
+                `;
+                clearButton.style.display = 'none';
+            } else {
+                clearButton.style.display = 'inline-flex';
+                historyContainer.innerHTML = `
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>x1</th>
+                                    <th>x2</th>
+                                    <th>P bulle (kPa)</th>
+                                    <th>y1</th>
+                                    <th>y2</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${history.map((row, index) => `
+                                    <tr>
+                                        <td style="color:var(--muted);">${index + 1}</td>
+                                        <td>${row.x1}</td>
+                                        <td>${row.x2}</td>
+                                        <td><strong>${row.P_bulle}</strong></td>
+                                        <td>${row.y1}</td>
+                                        <td>${row.y2}</td>
+                                        <td style="color:var(--muted); font-size:0.9rem;">${row.created_at}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('calc-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const x1 = parseFloat(document.getElementById('x1').value);
+            const x2 = parseFloat(document.getElementById('x2').value);
+            
+            const calculation = calculate(x1, x2);
+            
+            if (calculation.error) {
+                displayError(calculation.error);
+                return;
+            }
+            
+            displayResults(calculation.result, calculation.details);
+            addToHistory(x1, x2, calculation.result);
+        });
+        
+        document.getElementById('clear-history').addEventListener('click', function() {
+            if (confirm('Supprimer tout l\'historique ?')) {
+                history = [];
+                localStorage.removeItem('calcHistory');
+                updateHistoryDisplay();
+            }
+        });
+        
+        // Initialisation
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>
